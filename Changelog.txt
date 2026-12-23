@@ -1,0 +1,37 @@
+Changelog - Sprite Juice Kit 2D and Sprite Juice Kit Lite
+
+v1.0.3 (2026-12-23)
+Fixed: sprites are no longer drawn too dark while an effect is on them.
+- The sprite shaders multiplied the sprite's texture in twice. Mid tones came out darker than in your
+  art (50% grey was drawn as 25%) and half-transparent pixels were too faint. With an effect at zero, a
+  sprite now looks exactly like the plain sprite, also with modulate, self_modulate and vertex colors.
+  Lite: hit flash. Sprite Juice Kit 2D: all 9 sprite shaders.
+- Pixelate and wobble (2D kit) showed the unchanged sprite through the effect. Now only the big pixels
+  or the bent sprite are drawn.
+- Outline (2D kit): a sprite faded with modulate now fades together with its outline. Before, the
+  outline color filled the sprite.
+What you will notice after updating: sprites with an effect are brighter, as in your art file.
+- If you brightened art or modulate to make up for the dark look, take that out again.
+- Palette swap and grayscale read the true brightness, so some areas move to a lighter color. If you
+  chose palette colors by eye, check them once.
+Function names, settings and default values are the same.
+
+v1.0.2 (2026-12-23)
+Fixed: the screen shake now does what its settings say.
+- Rotation was not visible. A Godot Camera2D ignores its rotation by default, so max_roll did
+  nothing on most cameras. The shake now tilts the view and then restores the camera setting.
+- The shake was too weak. It moved the view by only about a third of max_offset. A shake at full
+  strength now reaches max_offset.
+- The shake was cut short when a hit-stop started, and with time_scale 0 it stopped at once or
+  hung. It now lasts 1 / decay seconds, also during a hit-stop and at time_scale 0.
+- The camera now returns to exactly the offset and rotation it had, also after many shakes, with
+  several shake nodes on one camera, and when your own code or a Tween sets camera.offset.
+What you will notice after updating: with the same settings shakes are stronger and tilt a little.
+- For about the old strength, multiply max_offset by 0.4.
+- For no tilt, set max_roll to 0.
+Function names, settings and default values are the same.
+Also: tested on Godot 4.7.2 as well as 4.4.1, smoke test extended, store links updated,
+LICENSE added to the Lite addon folder.
+
+v1.0 (2026-10-12)
+First release.

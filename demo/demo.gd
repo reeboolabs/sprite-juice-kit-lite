@@ -4,7 +4,7 @@ extends Node2D
 ## Space cycles the target. Esc quits.
 
 const Art := preload("res://demo/placeholder_art.gd")
-const STORE_URL := "https://reebo0.itch.io/sprite-juice-kit-2d"
+const STORE_URL := "https://reeboolabs.itch.io/sprite-juice-kit-2d"
 const PROMO := "Free sample: 3 of the Sprite Juice Kit's effects. Get the full kit (squash & stretch, damage numbers, afterimages, transitions, 8 more sprite shaders)"
 
 var targets: Array[Sprite2D] = []

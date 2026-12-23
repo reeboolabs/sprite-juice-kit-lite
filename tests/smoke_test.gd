@@ -76,7 +76,7 @@ func _test_demo() -> void:
 	get_tree().current_scene = demo
 	await get_tree().process_frame
 	check(demo.targets.size() == 3, "demo has 3 target sprites")
-	check(demo.link != null and demo.STORE_URL == "https://reebo0.itch.io/sprite-juice-kit-2d", "demo has the store link")
+	check(demo.link != null and demo.STORE_URL == "https://reeboolabs.itch.io/sprite-juice-kit-2d", "demo has the store link")
 	check(demo.link.text.begins_with("Free sample: 3 of the Sprite Juice Kit's effects."), "promo line present")
 	for i in demo.targets.size():
 		demo.set_target(i)
@@ -109,6 +109,17 @@ func _test_flash() -> void:
 	check(true, "null arguments are ignored")
 
 
+signal _later
+
+
+# Waits until the end of a frame, when the shake is on the camera: after all other code of the frame.
+func _frame_drawn() -> void:
+	await get_tree().create_timer(0.0, true, false, true).timeout
+	for i in 3:
+		emit_signal.call_deferred("_later")
+		await _later
+
+
 func _test_shake() -> void:
 	print("-- screen shake")
 	var demo := get_tree().current_scene
@@ -124,6 +135,19 @@ func _test_shake() -> void:
 	await wait_real(1.5)
 	check(shaker.trauma == 0.0, "trauma decays to 0")
 	check(cam.offset.is_equal_approx(base_offset) and is_equal_approx(cam.rotation, base_rot), "camera offset and rotation return to base")
+	var view := func() -> float: return get_viewport().canvas_transform.affine_inverse().get_rotation()
+	var roll := 0.0
+	var start := Time.get_ticks_usec()
+	JuiceLite.shake(1.0)
+	JuiceLite.hitstop(0.2, 0.0)
+	while shaker.trauma > 0.0 and Time.get_ticks_usec() - start < 2000000:
+		await _frame_drawn()
+		roll = maxf(roll, absf(view.call()))
+	var length := (Time.get_ticks_usec() - start) / 1000000.0
+	check(roll > 0.5 * shaker.max_roll and roll <= shaker.max_roll + 0.001, "the view tilts by up to max_roll (%.3f)" % roll)
+	check(absf(length - 1.0 / shaker.decay) < 0.15, "shake lasts 1 / decay seconds through a full hit-stop (%.2f s)" % length)
+	await wait_real(0.1)
+	check(cam.offset == base_offset and cam.rotation == base_rot and cam.ignore_rotation, "camera is exactly back after a shake")
 
 
 func _test_hitstop() -> void:

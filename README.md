@@ -13,10 +13,10 @@ Plus one small helper autoload, `JuiceLite` (`juice_lite.gd`), that wires them t
 
 ![Sprite Juice Kit Lite demo](screenshots/01_demo_overview.png)
 
-Download page (zip): https://reebo0.itch.io/sprite-juice-kit-lite
+Download page (zip): https://reeboolabs.itch.io/sprite-juice-kit-lite
 
-**Requirements:** Godot 4.4 or newer (tested on 4.4.1, Windows, Compatibility renderer, plus a
-headless smoke test). The shader is a plain `canvas_item` shader.
+**Requirements:** Godot 4.4 or newer (tested on 4.4.1 and 4.7.2 on Windows, in the
+Compatibility, Mobile and Forward+ renderers). The shader is a plain `canvas_item` shader.
 
 ## Install
 
@@ -49,6 +49,20 @@ installed in one project without clashes.
 | `JuiceLite.is_hitstopped() -> bool` | True while a hit-stop runs |
 | `JuiceLite.hit(node, color, shake_amount, stop_time)` | Flash + shake + hit-stop in one call |
 
+### Shake settings
+
+The shake is added to the camera just before a frame is drawn and taken off again right after, so the camera ends exactly where you left it. A full shake lasts `1 / decay`
+seconds, also during a hit-stop.
+
+To change it, add a `JuiceLiteScreenShake` node named `JuiceLiteScreenShake` to your camera and set
+`max_offset` (world pixels, so a camera zoom of 2 shows it twice as large), `max_roll` (radians, 0
+turns the tilt off), `decay` and `noise_speed`. There is no tilt on a camera with rotation smoothing
+on, or on a turned camera that has `ignore_rotation` on and sprites or other 2D nodes as children.
+Like any `camera.offset` in Godot, the shake is not held back by the camera's limits, so draw your
+level a little past them (75 pixels is enough for the default settings in a 1280 x 720 view). With
+physics interpolation on, change the camera with `+=` during a shake; a plain `=` can end
+off by up to the size of the shake.
+
 ## Demo
 
 Open the project in Godot and press F5. Keys: `1` hit flash, `2` screen shake, `3` hit-stop,
@@ -75,9 +89,8 @@ This free sample has 3 effects. The full **Sprite Juice Kit 2D** ($6) has:
 - 6 scene transitions (fade, circle, diamond, slide, dissolve, pixelate)
 - The one-line `Juice` API, a bigger demo with a control for every effect, and a full README
 
-Get it here: https://reebo0.itch.io/sprite-juice-kit-2d
+Get it here: https://reeboolabs.itch.io/sprite-juice-kit-2d
 
 ## License
 
 MIT, see `LICENSE`. Free for any use, including commercial. (The paid kit has its own license.)
-Made by REEBOO Labs.
